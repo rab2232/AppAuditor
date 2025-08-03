@@ -1,0 +1,22 @@
+services:
+  - type: web
+    name: copilot-auditor
+    env: node
+    plan: starter
+    buildCommand: |
+      cd backend && npm install
+      cd ../frontend && npm install && npm run build
+      cd ../backend && npx playwright install --with-deps
+    startCommand: cd backend && npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: PORT
+        value: 5000
+    autoDeploy: false
+    buildFilter:
+      paths:
+        - backend/**
+        - frontend/**
+        - package.json
+        - render.yaml
