@@ -1,5 +1,4 @@
-# Use official Node.js runtime as the base image
-FROM node:18-alpine
+FROM mcr.microsoft.com/playwright:v1.40.0-focal
 
 # Set working directory
 WORKDIR /app
@@ -12,9 +11,6 @@ RUN cd backend && npm install
 
 # Install frontend dependencies and build
 RUN cd frontend && npm install && npm run build
-
-# Install Playwright
-RUN cd backend && npx playwright install --with-deps
 
 # Expose port
 EXPOSE 5000
