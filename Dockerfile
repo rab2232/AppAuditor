@@ -15,6 +15,10 @@ RUN cd backend && npm install
 # Copy frontend source code
 COPY frontend ./frontend
 
+# Debug: List frontend contents
+RUN ls -la /app/frontend/
+RUN ls -la /app/frontend/public/ || echo "public directory not found"
+
 # Install frontend dependencies and build
 RUN cd frontend && npm install && npm run build
 
