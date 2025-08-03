@@ -133,20 +133,20 @@ app.use('/api/*', (req, res) => {
   res.status(404).json({ error: 'API route not found' });
 });
 
-// Serve static files from React build (for production)
-if (process.env.NODE_ENV === 'production') {
-  app.use(express.static(path.join(__dirname, '../frontend/build')));
-  
-  // React Router catch-all handler (must be last)
-  app.get('*', (req, res) => {
-    res.sendFile(path.join(__dirname, '../frontend/build', 'index.html'));
-  });
-} else {
-  // Development 404 handler
-  app.use('*', (req, res) => {
-    res.status(404).json({ error: 'Route not found' });
-  });
-}
+// Serve static files from React build 
+const buildPath = path.join(__dirname, '../frontend/build');
+console.log(`🔍 Looking for React build files at: ${buildPath}`);
+console.log(`📁 Build directory exists: ${fs.existsSync(buildPath)}`);
+
+app.use(express.static(buildPath));
+
+// React Router catch-all handler (must be last)
+app.get('*', (req, res) => {
+  const indexPath = path.join(buildPath, 'index.html');
+  console.log(`📄 Serving index.html from: ${indexPath}`);
+  console.log(`📄 Index.html exists: ${fs.existsSync(indexPath)}`);
+  res.sendFile(indexPath);
+});
 
 // Error handling middleware
 app.use((err, req, res, next) => {
