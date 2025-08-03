@@ -7,6 +7,12 @@ WORKDIR /app
 # Copy everything first
 COPY . .
 
+# Debug: Check what was copied
+RUN echo "=== Root directory contents ===" && ls -la
+RUN echo "=== Frontend directory contents ===" && ls -la frontend/
+RUN echo "=== Frontend public directory ===" && ls -la frontend/public/ || echo "No public directory found"
+RUN echo "=== Looking for index.html ===" && find . -name "index.html" -type f
+
 # Install backend dependencies
 RUN cd backend && npm install
 
