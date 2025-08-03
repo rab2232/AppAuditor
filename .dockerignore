@@ -8,6 +8,5 @@ README.md
 coverage
 .vscode
 .DS_Store
-frontend/build
 backend/database/copilot_auditor.db
 *.log
