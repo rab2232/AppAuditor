@@ -14,12 +14,14 @@ import PlayArrowIcon from '@mui/icons-material/PlayArrow';
 import ResultsIcon from '@mui/icons-material/Assessment';
 import TouchAppIcon from '@mui/icons-material/TouchApp';
 import ReportIcon from '@mui/icons-material/Article';
+import WebIcon from '@mui/icons-material/Web';
 
 const Navbar: React.FC = () => {
   const location = useLocation();
 
   const navItems = [
     { path: '/', label: 'Dashboard', icon: <DashboardIcon /> },
+    { path: '/browser-auditor', label: 'Browser Auditor', icon: <WebIcon /> },
     { path: '/test-runner', label: 'Test Runner', icon: <PlayArrowIcon /> },
     { path: '/test-results', label: 'Results', icon: <ResultsIcon /> },
     { path: '/action-runner', label: 'Actions', icon: <TouchAppIcon /> },

@@ -11,6 +11,7 @@ import TestRunner from './pages/TestRunner';
 import TestResults from './pages/TestResults';
 import ActionRunner from './pages/ActionRunner';
 import Reports from './pages/Reports';
+import BrowserAuditor from './pages/BrowserAuditor';
 
 const theme = createTheme({
   palette: {
@@ -50,6 +51,7 @@ function App() {
               <Route path="/test-results/:sessionId" element={<TestResults />} />
               <Route path="/action-runner" element={<ActionRunner />} />
               <Route path="/reports" element={<Reports />} />
+              <Route path="/browser-auditor" element={<BrowserAuditor />} />
             </Routes>
           </Box>
         </Box>

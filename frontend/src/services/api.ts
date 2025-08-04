@@ -103,6 +103,12 @@ export class ApiService {
     return response.data;
   }
 
+  // Save recorded test actions
+  static async saveTestActions(testData: any): Promise<{ message: string; testId: string }> {
+    const response = await api.post('/tests/save-actions', testData);
+    return response.data;
+  }
+
   // Health check
   static async healthCheck(): Promise<{ status: string; timestamp: string; uptime: number }> {
     const response = await api.get('/health');

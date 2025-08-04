@@ -74,11 +74,25 @@ const Dashboard: React.FC = () => {
 
       <div style={{ marginTop: '40px' }}>
         <h2>Quick Actions</h2>
-        <div style={{ display: 'flex', gap: '20px', marginTop: '20px' }}>
+        <div style={{ display: 'flex', gap: '20px', marginTop: '20px', flexWrap: 'wrap' }}>
           <button 
             style={{ 
               padding: '15px 30px', 
               backgroundColor: '#1976d2', 
+              color: 'white', 
+              border: 'none', 
+              borderRadius: '8px',
+              cursor: 'pointer',
+              fontSize: '16px'
+            }}
+            onClick={() => window.location.href = '/browser-auditor'}
+          >
+            🌐 Browser Auditor
+          </button>
+          <button 
+            style={{ 
+              padding: '15px 30px', 
+              backgroundColor: '#4caf50', 
               color: 'white', 
               border: 'none', 
               borderRadius: '8px',
@@ -92,7 +106,7 @@ const Dashboard: React.FC = () => {
           <button 
             style={{ 
               padding: '15px 30px', 
-              backgroundColor: '#4caf50', 
+              backgroundColor: '#ff9800', 
               color: 'white', 
               border: 'none', 
               borderRadius: '8px',
@@ -106,7 +120,7 @@ const Dashboard: React.FC = () => {
           <button 
             style={{ 
               padding: '15px 30px', 
-              backgroundColor: '#ff9800', 
+              backgroundColor: '#f44336', 
               color: 'white', 
               border: 'none', 
               borderRadius: '8px',

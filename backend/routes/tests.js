@@ -179,4 +179,46 @@ router.delete('/session/:id', (req, res) => {
   }
 });
 
+// POST /api/tests/save-actions
+router.post('/save-actions', async (req, res) => {
+  try {
+    const { name, description, actions, metadata } = req.body;
+
+    // Validate input
+    if (!name || !actions || !Array.isArray(actions)) {
+      return res.status(400).json({ error: 'Name and actions array are required' });
+    }
+
+    const testId = uuidv4();
+    
+    // Save test actions to database
+    const stmt = req.db.prepare(`
+      INSERT INTO saved_tests (id, name, description, actions, metadata, created_at)
+      VALUES (?, ?, ?, ?, ?, CURRENT_TIMESTAMP)
+    `);
+    
+    stmt.run([
+      testId, 
+      name, 
+      description || '', 
+      JSON.stringify(actions), 
+      JSON.stringify(metadata || {})
+    ], function(err) {
+      if (err) {
+        console.error('Database error:', err);
+        return res.status(500).json({ error: 'Failed to save test actions' });
+      }
+
+      res.json({
+        message: 'Test actions saved successfully',
+        testId
+      });
+    });
+
+  } catch (error) {
+    console.error('Error saving test actions:', error);
+    res.status(500).json({ error: 'Failed to save test actions' });
+  }
+});
+
 module.exports = router;
