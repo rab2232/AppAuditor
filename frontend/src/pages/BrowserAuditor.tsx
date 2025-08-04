@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { Launch, Save, UploadFile } from '@mui/icons-material';
 import EmbeddedBrowser from '../components/EmbeddedBrowser';
+import NetworkAnalyzer from '../components/NetworkAnalyzer';
 import ApiService from '../services/api';
 
 interface RecordedAction {
@@ -31,6 +32,7 @@ const BrowserAuditor: React.FC = () => {
   const [testName, setTestName] = useState('');
   const [testDescription, setTestDescription] = useState('');
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
+  const [proxyMode, setProxyMode] = useState(false);
 
   const handleActionsRecorded = (actions: RecordedAction[]) => {
     setRecordedActions(actions);
@@ -152,6 +154,13 @@ test('${testName || 'Recorded Test'}', async ({ page }) => {`;
             >
               Open CTFiler Separately
             </Button>
+            <Button
+              variant="outlined"
+              onClick={() => setProxyMode(!proxyMode)}
+              color={proxyMode ? "secondary" : "primary"}
+            >
+              {proxyMode ? 'Direct Mode' : 'Proxy Mode'}
+            </Button>
           </Box>
         </Box>
         
@@ -162,13 +171,29 @@ test('${testName || 'Recorded Test'}', async ({ page }) => {`;
             </Typography>
           </Alert>
         )}
+
+        {proxyMode && (
+          <Alert severity="warning" sx={{ mt: 1 }}>
+            <Typography variant="body2">
+              <strong>Proxy Mode:</strong> Using proxy to bypass X-Frame-Options restrictions. This may have limited functionality.
+            </Typography>
+          </Alert>
+        )}
       </Paper>
 
-      <Box sx={{ flexGrow: 1 }}>
-        <EmbeddedBrowser 
-          onActionsRecorded={handleActionsRecorded}
-          initialUrl="https://ctfiler.onrender.com"
-        />
+      <Box sx={{ display: 'flex', flexGrow: 1, gap: 1 }}>
+        {/* Main Browser Area */}
+        <Box sx={{ flexGrow: 1 }}>
+          <EmbeddedBrowser 
+            onActionsRecorded={handleActionsRecorded}
+            initialUrl={proxyMode ? '/api/proxy/https://ctfiler.onrender.com' : 'https://ctfiler.onrender.com'}
+          />
+        </Box>
+        
+        {/* Side Panel with Network Analyzer */}
+        <Box sx={{ width: 350 }}>
+          <NetworkAnalyzer />
+        </Box>
       </Box>
 
       {/* Save Test Dialog */}
