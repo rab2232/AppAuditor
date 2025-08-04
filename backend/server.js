@@ -13,6 +13,7 @@ const testRoutes = require('./routes/tests');
 const reportRoutes = require('./routes/reports');
 const actionRoutes = require('./routes/actions');
 const proxyRoutes = require('./routes/proxy');
+const browserRoutes = require('./routes/browser');
 
 const app = express();
 const PORT = process.env.PORT || 5000;
@@ -143,6 +144,7 @@ app.use('/api/tests', testRoutes);
 app.use('/api/reports', reportRoutes);
 app.use('/api/actions', actionRoutes);
 app.use('/api/proxy', proxyRoutes);
+app.use('/api/browser', browserRoutes);
 
 // Health check endpoint
 app.get('/api/health', (req, res) => {

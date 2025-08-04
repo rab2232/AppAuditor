@@ -13,6 +13,7 @@ import {
 } from '@mui/material';
 import { Launch, Save, UploadFile } from '@mui/icons-material';
 import EmbeddedBrowser from '../components/EmbeddedBrowser';
+import RealBrowser from '../components/RealBrowser';
 import NetworkAnalyzer from '../components/NetworkAnalyzer';
 import ApiService from '../services/api';
 
@@ -33,9 +34,21 @@ const BrowserAuditor: React.FC = () => {
   const [testDescription, setTestDescription] = useState('');
   const [saveStatus, setSaveStatus] = useState<'idle' | 'saving' | 'success' | 'error'>('idle');
   const [proxyMode, setProxyMode] = useState(false);
+  const [useRealBrowser, setUseRealBrowser] = useState(true);
 
-  const handleActionsRecorded = (actions: RecordedAction[]) => {
-    setRecordedActions(actions);
+  const handleActionsRecorded = (actions: RecordedAction[] | any[]) => {
+    // Convert different action formats to a common format
+    const normalizedActions = actions.map(action => ({
+      id: action.id,
+      timestamp: action.timestamp,
+      type: action.type || action.action || 'unknown',
+      element: action.element || action.selector || 'unknown',
+      value: action.value,
+      coordinates: action.coordinates,
+      url: action.url
+    })) as RecordedAction[];
+    
+    setRecordedActions(normalizedActions);
   };
 
   const handleSaveTest = async () => {
@@ -158,11 +171,26 @@ test('${testName || 'Recorded Test'}', async ({ page }) => {`;
               variant="outlined"
               onClick={() => setProxyMode(!proxyMode)}
               color={proxyMode ? "secondary" : "primary"}
+              disabled={useRealBrowser}
             >
               {proxyMode ? 'Direct Mode' : 'Proxy Mode'}
             </Button>
+            <Button
+              variant={useRealBrowser ? "contained" : "outlined"}
+              onClick={() => setUseRealBrowser(!useRealBrowser)}
+              color="success"
+            >
+              {useRealBrowser ? 'Real Browser (ON)' : 'Real Browser (OFF)'}
+            </Button>
           </Box>
         </Box>
+        
+        <Alert severity="info" sx={{ mt: 2 }}>
+          <Typography variant="body2">
+            <strong>Real Browser Mode:</strong> Uses server-side Playwright to access any website (CTFiler, YouTube, etc.) that blocks iframes. 
+            Click anywhere on the screenshot to interact with the page.
+          </Typography>
+        </Alert>
         
         {recordedActions.length > 0 && (
           <Alert severity="info" sx={{ mt: 2 }}>
@@ -184,10 +212,17 @@ test('${testName || 'Recorded Test'}', async ({ page }) => {`;
       <Box sx={{ display: 'flex', flexGrow: 1, gap: 1 }}>
         {/* Main Browser Area */}
         <Box sx={{ flexGrow: 1 }}>
-          <EmbeddedBrowser 
-            onActionsRecorded={handleActionsRecorded}
-            initialUrl={proxyMode ? '/api/proxy/https://ctfiler.onrender.com' : 'https://ctfiler.onrender.com'}
-          />
+          {useRealBrowser ? (
+            <RealBrowser 
+              onActionsRecorded={handleActionsRecorded}
+              initialUrl="https://ctfiler.onrender.com"
+            />
+          ) : (
+            <EmbeddedBrowser 
+              onActionsRecorded={handleActionsRecorded}
+              initialUrl={proxyMode ? '/api/proxy/https://ctfiler.onrender.com' : 'https://ctfiler.onrender.com'}
+            />
+          )}
         </Box>
         
         {/* Side Panel with Network Analyzer */}
