@@ -286,7 +286,7 @@ const EmbeddedBrowser: React.FC<EmbeddedBrowserProps> = ({
               border: '1px solid #ddd',
               borderRadius: '4px'
             }}
-            sandbox="allow-same-origin allow-scripts allow-forms allow-navigation allow-popups"
+            sandbox="allow-same-origin allow-scripts allow-forms allow-popups allow-top-navigation allow-presentation"
             title="Embedded Browser"
           />
           {isLoading && (

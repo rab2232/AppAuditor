@@ -112,6 +112,8 @@ app.use(helmet({
       styleSrc: ["'self'", "'unsafe-inline'", "https://fonts.googleapis.com"],
       fontSrc: ["'self'", "https://fonts.gstatic.com"],
       imgSrc: ["'self'", "data:", "https:"],
+      frameSrc: ["'self'", "https:", "http:"],
+      childSrc: ["'self'", "https:", "http:"],
     },
   },
 }));
