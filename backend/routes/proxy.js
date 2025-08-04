@@ -1,46 +1,50 @@
 const express = require('express');
-const { createProxyMiddleware } = require('http-proxy-middleware');
+const fetch = require('node-fetch');
 const router = express.Router();
 
-// Proxy endpoint to bypass X-Frame-Options
-router.use('/proxy/:url(*)', (req, res, next) => {
-  const targetUrl = decodeURIComponent(req.params.url);
-  
-  // Validate URL
+// Simple fetch-based proxy to bypass X-Frame-Options
+router.get('/*', async (req, res) => {
   try {
-    new URL(targetUrl);
-  } catch (error) {
-    return res.status(400).json({ error: 'Invalid URL' });
-  }
-
-  // Create proxy middleware
-  const proxy = createProxyMiddleware({
-    target: targetUrl,
-    changeOrigin: true,
-    pathRewrite: {
-      '^/api/proxy/.*': '', // Remove the proxy path
-    },
-    onProxyRes: (proxyRes, req, res) => {
-      // Remove X-Frame-Options to allow iframe embedding
-      delete proxyRes.headers['x-frame-options'];
-      delete proxyRes.headers['X-Frame-Options'];
-      
-      // Remove Content Security Policy that might block framing
-      delete proxyRes.headers['content-security-policy'];
-      delete proxyRes.headers['Content-Security-Policy'];
-      
-      // Add CORS headers
-      proxyRes.headers['Access-Control-Allow-Origin'] = '*';
-      proxyRes.headers['Access-Control-Allow-Methods'] = 'GET, POST, PUT, DELETE, OPTIONS';
-      proxyRes.headers['Access-Control-Allow-Headers'] = 'Content-Type, Authorization';
-    },
-    onError: (err, req, res) => {
-      console.error('Proxy error:', err);
-      res.status(500).json({ error: 'Proxy request failed' });
+    // Extract the target URL from the path
+    const targetUrl = req.originalUrl.replace('/api/proxy/', '');
+    
+    console.log('Proxy request for:', targetUrl);
+    
+    // Validate URL
+    try {
+      new URL(targetUrl);
+    } catch (error) {
+      return res.status(400).json({ error: 'Invalid URL' });
     }
-  });
 
-  proxy(req, res, next);
+    // Fetch the content
+    const response = await fetch(targetUrl, {
+      method: req.method,
+      headers: {
+        'User-Agent': 'Mozilla/5.0 (Windows NT 10.0; Win64; x64) AppleWebKit/537.36 (KHTML, like Gecko) Chrome/91.0.4472.124 Safari/537.36'
+      }
+    });
+
+    // Get the content
+    const content = await response.text();
+    
+    // Set headers to allow iframe embedding
+    res.set({
+      'Content-Type': response.headers.get('content-type') || 'text/html',
+      'Access-Control-Allow-Origin': '*',
+      'Access-Control-Allow-Methods': 'GET, POST, PUT, DELETE, OPTIONS',
+      'Access-Control-Allow-Headers': 'Content-Type, Authorization',
+      // Explicitly remove X-Frame-Options
+      'X-Frame-Options': undefined
+    });
+
+    // Send the content
+    res.send(content);
+    
+  } catch (error) {
+    console.error('Proxy error:', error.message);
+    res.status(500).json({ error: 'Proxy request failed: ' + error.message });
+  }
 });
 
 module.exports = router;
